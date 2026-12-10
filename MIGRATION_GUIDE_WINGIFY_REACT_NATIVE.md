@@ -67,12 +67,14 @@ After publish, consumers run `pod install` in their app; autolinking installs th
 
 **iOS native dependency (per npm package):**
 
-| npm package | CocoaPods native pod | Swift module |
-| --- | --- | --- |
-| `vwo-fme-react-native-sdk` | `VWO-FME` | `VWO_FME` |
-| `wingify-fme-react-native-sdk` | `Wingify-FME` | `Wingify_FME` |
+| npm package | CocoaPods native pod | SwiftPM product | Swift module |
+| --- | --- | --- | --- |
+| `vwo-fme-react-native-sdk` | `VWO-FME` | `VWO-FME` from `https://github.com/wingify/vwo-fme-ios-sdk.git` | `VWO_FME` |
+| `wingify-fme-react-native-sdk` | `Wingify-FME` | `Wingify-FME` from `https://github.com/wingify/vwo-fme-ios-sdk.git` | `Wingify_FME` |
 
-The RN bridge compiles with `FME_NATIVE_VWO_SDK` or `FME_NATIVE_WINGIFY_SDK` (set in each wrapper podspec). Do **not** install both native pods in one app — duplicate symbols.
+The RN bridge compiles with `FME_NATIVE_VWO_SDK` or `FME_NATIVE_WINGIFY_SDK` (set in each wrapper podspec, and in `Package.swift` for Swift Package Manager). Do **not** install both native pods in one app — duplicate symbols.
+
+Swift Package Manager is available for React Native 0.87 and newer (`npx react-native spm --deintegrate` in the app `ios` directory). CocoaPods remains supported.
 
 JS still uses `initializeVwo` / `initializeWingify` for branding; both call the native SDK linked by that npm package.
 

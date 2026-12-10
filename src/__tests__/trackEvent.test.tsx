@@ -58,7 +58,10 @@ describe('TrackEvent Functionality Tests', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockNativeModule = NativeModules.VwoFmeReactNativeSdk;
+    mockNativeModule.trackEvent.mockReset();
     vwoInstance = new VWO();
+    vwoInstance.accountId = 123;
+    vwoInstance.sdkKey = 'sdk-key';
     mockUserContext = { id: 'test-user-123' };
   });
 
@@ -71,6 +74,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         eventName,
+        123,
+        'sdk-key',
         context,
         undefined
       );
@@ -89,6 +94,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         eventName,
+        123,
+        'sdk-key',
         context,
         eventProperties
       );
@@ -102,6 +109,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         eventName,
+        123,
+        'sdk-key',
         emptyContext,
         undefined
       );
@@ -126,6 +135,8 @@ describe('TrackEvent Functionality Tests', () => {
         vwoInstance.trackEvent(eventName, mockUserContext);
         expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
           eventName,
+          123,
+          'sdk-key',
           mockUserContext,
           undefined
         );
@@ -141,6 +152,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         '',
+        123,
+        'sdk-key',
         mockUserContext,
         undefined
       );
@@ -152,6 +165,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         longEventName,
+        123,
+        'sdk-key',
         mockUserContext,
         undefined
       );
@@ -171,6 +186,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         eventName,
+        123,
+        'sdk-key',
         mockUserContext,
         eventProperties
       );
@@ -189,6 +206,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         eventName,
+        123,
+        'sdk-key',
         mockUserContext,
         eventProperties
       );
@@ -206,6 +225,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         eventName,
+        123,
+        'sdk-key',
         mockUserContext,
         eventProperties
       );
@@ -224,6 +245,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         eventName,
+        123,
+        'sdk-key',
         mockUserContext,
         eventProperties
       );
@@ -242,6 +265,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         eventName,
+        123,
+        'sdk-key',
         mockUserContext,
         eventProperties
       );
@@ -267,6 +292,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         eventName,
+        123,
+        'sdk-key',
         mockUserContext,
         eventProperties
       );
@@ -292,6 +319,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         eventName,
+        123,
+        'sdk-key',
         mockUserContext,
         eventProperties
       );
@@ -315,6 +344,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         eventName,
+        123,
+        'sdk-key',
         contextWithCustomVars,
         undefined
       );
@@ -330,6 +361,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         eventName,
+        123,
+        'sdk-key',
         contextWithIdOnly,
         undefined
       );
@@ -343,6 +376,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         eventName,
+        123,
+        'sdk-key',
         emptyContext,
         undefined
       );
@@ -364,6 +399,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         eventName,
+        123,
+        'sdk-key',
         contextWithSpecialChars,
         undefined
       );
@@ -371,7 +408,7 @@ describe('TrackEvent Functionality Tests', () => {
   });
 
   describe('Error handling scenarios', () => {
-    it('should handle native module errors gracefully', () => {
+    it('should handle native module errors gracefully', async () => {
       const error = new Error('Native module error');
       mockNativeModule.trackEvent.mockImplementation(() => {
         throw error;
@@ -379,9 +416,9 @@ describe('TrackEvent Functionality Tests', () => {
 
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
 
-      expect(() => {
-        vwoInstance.trackEvent('test_event', mockUserContext);
-      }).not.toThrow();
+      await expect(
+        vwoInstance.trackEvent('test_event', mockUserContext)
+      ).rejects.toThrow('Native module error');
 
       expect(consoleSpy).toHaveBeenCalledWith('Failed to track event:', error);
 
@@ -395,6 +432,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         null,
+        123,
+        'sdk-key',
         mockUserContext,
         undefined
       );
@@ -409,6 +448,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         undefined,
+        123,
+        'sdk-key',
         mockUserContext,
         undefined
       );
@@ -423,6 +464,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         'test_event',
+        123,
+        'sdk-key',
         null,
         undefined
       );
@@ -437,6 +480,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         'test_event',
+        123,
+        'sdk-key',
         undefined,
         undefined
       );
@@ -459,6 +504,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         eventName,
+        123,
+        'sdk-key',
         mockUserContext,
         largeProperties
       );
@@ -480,6 +527,8 @@ describe('TrackEvent Functionality Tests', () => {
         expect(mockNativeModule.trackEvent).toHaveBeenNthCalledWith(
           index + 1,
           event.name,
+          123,
+          'sdk-key',
           event.context,
           undefined
         );
@@ -501,6 +550,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         eventName,
+        123,
+        'sdk-key',
         mockUserContext,
         eventProperties
       );
@@ -518,6 +569,8 @@ describe('TrackEvent Functionality Tests', () => {
 
       expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
         eventName,
+        123,
+        'sdk-key',
         mockUserContext,
         eventProperties
       );

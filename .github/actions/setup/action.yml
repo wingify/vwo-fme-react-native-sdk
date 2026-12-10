@@ -1,27 +1,52 @@
-# name: Setup
-# description: Setup Node.js and install dependencies
+name: Setup
+description: Setup Node.js and install dependencies
 
-# runs:
-#   using: composite
-#   steps:
-#     - name: Setup Node.js
-#       uses: actions/setup-node@v3
-#       with:
-#         node-version-file: .nvmrc
+runs:
+  using: composite
+  steps:
+    - name: Prepare package manifests
+      shell: bash
+      run: |
+        # setup-node's Yarn cache calls `yarn cache dir`. The runner's Yarn 1
+        # exits while package.json still requests Yarn 3, so adjust the
+        # manifest before that step. yarn.lock is Yarn classic (v1); Yarn 3
+        # would rewrite it and cannot install immutably.
+        node <<'NODE'
+        const fs = require('fs');
+        const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+        let changed = false;
 
-#     - name: Cache dependencies
-#       id: yarn-cache
-#       uses: actions/cache@v3
-#       with:
-#         path: |
-#           **/node_modules
-#           .yarn/install-state.gz
-#         key: ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock') }}-${{ hashFiles('**/package.json', '!node_modules/**') }}
-#         restore-keys: |
-#           ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock') }}
-#           ${{ runner.os }}-yarn-
+        // Yarn 1 refuses workspaces on a public package. The example app is
+        // installed on its own in the native build jobs.
+        if (pkg.workspaces) {
+          delete pkg.workspaces;
+          changed = true;
+        }
 
-#     - name: Install dependencies
-#       if: steps.yarn-cache.outputs.cache-hit != 'true'
-#       run: yarn install --immutable
-#       shell: bash
+        if (
+          typeof pkg.packageManager === 'string' &&
+          pkg.packageManager.startsWith('yarn@3')
+        ) {
+          delete pkg.packageManager;
+          changed = true;
+        }
+
+        if (changed) {
+          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+        }
+        NODE
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v5
+      with:
+        node-version-file: .nvmrc
+        cache: yarn
+        package-manager-cache: false
+
+    - name: Install dependencies
+      shell: bash
+      run: |
+        corepack disable || true
+        npm install -g yarn@1.22.22
+        echo "$(npm prefix -g)/bin" >> "$GITHUB_PATH"
+        node "$(npm root -g)/yarn/bin/yarn.js" install --frozen-lockfile

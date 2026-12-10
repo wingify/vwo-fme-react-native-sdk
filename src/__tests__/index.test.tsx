@@ -60,6 +60,10 @@ describe('VWO FME React Native SDK', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockNativeModule = NativeModules.VwoFmeReactNativeSdk;
+    mockNativeModule.initializeVwo.mockReset();
+    mockNativeModule.getFlag.mockReset();
+    mockNativeModule.trackEvent.mockReset();
+    mockNativeModule.setAttribute.mockReset();
 
     // Create fresh mock functions for each test
     mockAddListener = jest.fn().mockReturnValue({ remove: jest.fn() });
@@ -74,6 +78,15 @@ describe('VWO FME React Native SDK', () => {
   });
 
   describe('init function', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.clearAllTimers();
+      jest.useRealTimers();
+    });
+
     it('should initialize VWO SDK with correct options', async () => {
       const mockOptions: VWOInitOptions = {
         sdkKey: 'test-sdk-key',
@@ -123,17 +136,23 @@ describe('VWO FME React Native SDK', () => {
     it('should handle initialization error', async () => {
       const mockOptions: VWOInitOptions = {
         sdkKey: 'test-sdk-key',
+        maxRetries: 0,
+        retryDelayMs: 0,
       };
 
-      const error = new Error('Initialization failed');
-      mockNativeModule.initializeVwo.mockRejectedValue(error);
+      mockNativeModule.initializeVwo.mockRejectedValue(
+        new Error('Initialization failed')
+      );
 
-      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+      const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
-      await expect(init(mockOptions)).rejects.toThrow('Initialization failed');
+      const pending = init(mockOptions);
+      await jest.advanceTimersByTimeAsync(0);
+      const result = await pending;
+
+      expect(result).toBeUndefined();
       expect(consoleSpy).toHaveBeenCalledWith(
-        'Failed to initialize VWO:',
-        error
+        'VWO SDK: Initialization failed (attempt 1/0). Retrying...'
       );
 
       consoleSpy.mockRestore();
@@ -145,6 +164,8 @@ describe('VWO FME React Native SDK', () => {
 
     beforeEach(() => {
       vwoInstance = new VWO();
+      vwoInstance.accountId = 123;
+      vwoInstance.sdkKey = 'sdk-key';
     });
 
     describe('getFlag method', () => {
@@ -165,6 +186,8 @@ describe('VWO FME React Native SDK', () => {
 
         expect(mockNativeModule.getFlag).toHaveBeenCalledWith(
           featureKey,
+          123,
+          'sdk-key',
           context
         );
         expect(result.isEnabled()).toBe(true);
@@ -215,6 +238,8 @@ describe('VWO FME React Native SDK', () => {
 
         expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
           eventName,
+          123,
+          'sdk-key',
           context,
           eventProperties
         );
@@ -228,12 +253,14 @@ describe('VWO FME React Native SDK', () => {
 
         expect(mockNativeModule.trackEvent).toHaveBeenCalledWith(
           eventName,
+          123,
+          'sdk-key',
           context,
           undefined
         );
       });
 
-      it('should handle trackEvent error', () => {
+      it('should handle trackEvent error', async () => {
         const error = new Error('Event tracking failed');
         mockNativeModule.trackEvent.mockImplementation(() => {
           throw error;
@@ -241,7 +268,9 @@ describe('VWO FME React Native SDK', () => {
 
         const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
 
-        vwoInstance.trackEvent('test', { id: 'user123' });
+        await expect(
+          vwoInstance.trackEvent('test', { id: 'user123' })
+        ).rejects.toThrow('Event tracking failed');
 
         expect(consoleSpy).toHaveBeenCalledWith(
           'Failed to track event:',
@@ -263,6 +292,8 @@ describe('VWO FME React Native SDK', () => {
 
         expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
           attributes,
+          123,
+          'sdk-key',
           context
         );
       });
@@ -275,8 +306,9 @@ describe('VWO FME React Native SDK', () => {
 
         const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
 
-        // The method should not throw, it should catch the error and log it
-        await vwoInstance.setAttribute({ test: 'value' }, { id: 'user123' });
+        await expect(
+          vwoInstance.setAttribute({ test: 'value' }, { id: 'user123' })
+        ).rejects.toThrow('Attribute setting failed');
 
         expect(consoleSpy).toHaveBeenCalledWith(
           'Failed to set attribute:',

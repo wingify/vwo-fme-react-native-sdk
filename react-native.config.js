@@ -2,14 +2,12 @@ const path = require('path');
 const fs = require('fs');
 
 /**
- * Picks the CocoaPods spec that matches the published npm package name.
+ * Published npm package name. Selects both the CocoaPods spec and the SwiftPM product.
  *
- * - `vwo-fme-react-native-sdk` publish  -> vwo-fme-react-native-sdk.podspec (pod: vwo-fme-react-native-sdk)
- * - `wingify-fme-react-native-sdk` publish -> wingify-fme-react-native-sdk.podspec (pod: wingify-fme-react-native-sdk)
- *
- * Before Wingify release, copy package.wingify.json to package.json so `name` matches.
+ * - `vwo-fme-react-native-sdk` -> VWO-FME / VwoFmeReactNativeSdk
+ * - `wingify-fme-react-native-sdk` -> Wingify-FME / WingifyFmeReactNativeSdk
  */
-function resolvePodspecPath() {
+function resolvePackageName() {
   const packageJsonPath = path.join(__dirname, 'package.json');
   let packageName = 'vwo-fme-react-native-sdk';
 
@@ -19,23 +17,27 @@ function resolvePodspecPath() {
       packageName = pkg.name;
     }
   } catch {
-    // Default to VWO podspec if package.json is unavailable during config load.
+    // Default to the VWO package if package.json is unavailable during config load.
   }
 
-  const podspecFile =
-    packageName === 'wingify-fme-react-native-sdk'
-      ? 'wingify-fme-react-native-sdk.podspec'
-      : 'vwo-fme-react-native-sdk.podspec';
+  return packageName;
+}
 
-  return path.join(__dirname, podspecFile);
+function resolveSpmProductName() {
+  return resolvePackageName() === 'wingify-fme-react-native-sdk'
+    ? 'WingifyFmeReactNativeSdk'
+    : 'VwoFmeReactNativeSdk';
 }
 
 module.exports = {
+  // Must match the library product name declared in Package.swift.
+  // React Native 0.88 rejects podspecPath in a library config, and a failed
+  // config load drops this SwiftPM product name.
+  spm: {
+    name: resolveSpmProductName(),
+  },
   dependency: {
     platforms: {
-      ios: {
-        podspecPath: resolvePodspecPath(),
-      },
       android: {
         packageImportPath:
           'import com.vwofmereactnativesdk.FmeReactNativeSdkPackage;',

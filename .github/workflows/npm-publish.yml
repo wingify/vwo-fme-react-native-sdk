@@ -21,32 +21,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           # Release events otherwise check out the default branch, not the tag.
           ref: ${{ github.event.release.tag_name || github.sha }}
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Set up npm registry auth
+        uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           registry-url: https://registry.npmjs.org
           cache: yarn
-
-      - name: Install dependencies
-        run: |
-          # The example workspace is not in this repository. Drop it for install
-          # only; package manifests are restored before publish.
-          node <<'NODE'
-          const fs = require('fs');
-          if (fs.existsSync('example/package.json')) {
-            process.exit(0);
-          }
-          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-          delete pkg.workspaces;
-          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
-          NODE
-          yarn install --frozen-lockfile
+          package-manager-cache: false
 
       - name: Build package
         run: yarn prepare
@@ -131,6 +120,7 @@ jobs:
 
       - name: Notification
         if: always()
+        continue-on-error: true
         uses: wingify/slack-github-action@v1.15.1-wingify
         with:
           channel-id: 'vwo-fs-fme-sdk-job-status'

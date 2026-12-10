@@ -59,6 +59,8 @@ describe('GetFlag Functionality Tests', () => {
     jest.clearAllMocks();
     mockNativeModule = NativeModules.VwoFmeReactNativeSdk;
     vwoInstance = new VWO();
+    vwoInstance.accountId = 123;
+    vwoInstance.sdkKey = 'sdk-key';
     mockUserContext = { id: 'test-user-123' };
   });
 
@@ -375,6 +377,8 @@ describe('GetFlag Functionality Tests', () => {
 
       expect(mockNativeModule.getFlag).toHaveBeenCalledWith(
         'test-feature',
+        123,
+        'sdk-key',
         contextWithCustomVars
       );
       expect(result.isEnabled()).toBe(true);
@@ -394,6 +398,8 @@ describe('GetFlag Functionality Tests', () => {
 
       expect(mockNativeModule.getFlag).toHaveBeenCalledWith(
         'test-feature',
+        123,
+        'sdk-key',
         emptyContext
       );
       expect(result.isEnabled()).toBe(false);
@@ -418,6 +424,8 @@ describe('GetFlag Functionality Tests', () => {
 
       expect(mockNativeModule.getFlag).toHaveBeenCalledWith(
         'test-feature',
+        123,
+        'sdk-key',
         contextWithIdOnly
       );
       expect(result.isEnabled()).toBe(true);
@@ -448,6 +456,8 @@ describe('GetFlag Functionality Tests', () => {
         await vwoInstance.getFlag(featureKey, mockUserContext);
         expect(mockNativeModule.getFlag).toHaveBeenCalledWith(
           featureKey,
+          123,
+          'sdk-key',
           mockUserContext
         );
       }
@@ -465,6 +475,8 @@ describe('GetFlag Functionality Tests', () => {
 
       expect(mockNativeModule.getFlag).toHaveBeenCalledWith(
         '',
+        123,
+        'sdk-key',
         mockUserContext
       );
       expect(result.isEnabled()).toBe(false);

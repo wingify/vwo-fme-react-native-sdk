@@ -96,10 +96,21 @@ yarn add vwo-fme-react-native-sdk
 npm install vwo-fme-react-native-sdk
 ```
 
-For iOS, install the CocoaPods dependencies by running below command. Supports iOS version 12.0 and above.
+iOS supports CocoaPods and Swift Package Manager. CocoaPods supports iOS 12.0 and above. Swift Package Manager requires React Native 0.87 or newer and iOS 15.1 or above. The native iOS SDK is [wingify/vwo-fme-ios-sdk](https://github.com/wingify/vwo-fme-ios-sdk.git), pinned exactly to version 1.70.0. Swift Package Manager will not resolve a newer tag.
+
+### CocoaPods
 
 ```bash
 cd ios && pod install
+```
+
+### Swift Package Manager
+
+From the app's `ios` directory, switch the project to Swift Package Manager once. Later dependency changes are picked up on build. Do not run `pod install` for this setup.
+
+```bash
+cd ios
+npx react-native spm --deintegrate
 ```
 
 ## Official Documentation

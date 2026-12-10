@@ -25,6 +25,12 @@ describe('Wingify public API', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     Wingify._instances.clear();
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.useRealTimers();
   });
 
   it('init forwards sdkBrand wingify and vwoMeta to native initialize', async () => {

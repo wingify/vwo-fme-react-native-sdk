@@ -58,7 +58,10 @@ describe('SetAttribute Functionality Tests', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockNativeModule = NativeModules.VwoFmeReactNativeSdk;
+    mockNativeModule.setAttribute.mockReset();
     vwoInstance = new VWO();
+    vwoInstance.accountId = 123;
+    vwoInstance.sdkKey = 'sdk-key';
     mockUserContext = { id: 'test-user-123' };
   });
 
@@ -76,6 +79,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -95,6 +100,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -112,6 +119,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -125,6 +134,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -145,6 +156,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -169,6 +182,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -197,6 +212,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -215,6 +232,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -240,6 +259,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -256,6 +277,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -273,6 +296,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -296,6 +321,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         contextWithCustomVars
       );
     });
@@ -312,6 +339,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         contextWithIdOnly
       );
     });
@@ -326,6 +355,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         emptyContext
       );
     });
@@ -348,6 +379,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         contextWithSpecialChars
       );
     });
@@ -362,7 +395,9 @@ describe('SetAttribute Functionality Tests', () => {
 
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
 
-      await vwoInstance.setAttribute({ test: 'value' }, mockUserContext);
+      await expect(
+        vwoInstance.setAttribute({ test: 'value' }, mockUserContext)
+      ).rejects.toThrow('Native module error');
 
       expect(consoleSpy).toHaveBeenCalledWith(
         'Failed to set attribute:',
@@ -379,6 +414,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         null,
+        123,
+        'sdk-key',
         mockUserContext
       );
 
@@ -392,6 +429,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         undefined,
+        123,
+        'sdk-key',
         mockUserContext
       );
 
@@ -405,6 +444,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         { test: 'value' },
+        123,
+        'sdk-key',
         null
       );
 
@@ -418,6 +459,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         { test: 'value' },
+        123,
+        'sdk-key',
         undefined
       );
 
@@ -440,6 +483,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         largeAttributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -464,6 +509,8 @@ describe('SetAttribute Functionality Tests', () => {
         expect(mockNativeModule.setAttribute).toHaveBeenNthCalledWith(
           index + 1,
           attributes,
+          123,
+          'sdk-key',
           context
         );
       });
@@ -485,6 +532,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -502,6 +551,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -538,6 +589,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         userProfileAttributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -571,6 +624,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         ecommerceAttributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -608,6 +663,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         appUsageAttributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -646,6 +703,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         abTestingAttributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -665,6 +724,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -688,6 +749,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });
@@ -712,6 +775,8 @@ describe('SetAttribute Functionality Tests', () => {
 
       expect(mockNativeModule.setAttribute).toHaveBeenCalledWith(
         attributes,
+        123,
+        'sdk-key',
         mockUserContext
       );
     });

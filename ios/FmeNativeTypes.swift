@@ -1,9 +1,10 @@
 /**
  * Copyright 2024-2026 Wingify Software Pvt. Ltd.
  *
- * Maps native iOS SDK types to the pod linked by the RN wrapper podspec:
- * - `vwo-fme-react-native-sdk.podspec`  -> VWO-FME  (FME_NATIVE_VWO_SDK)
- * - `wingify-fme-react-native-sdk.podspec` -> Wingify-FME (FME_NATIVE_WINGIFY_SDK)
+ * Maps native iOS SDK types to the SDK linked by the wrapper:
+ * - `vwo-fme-react-native-sdk` -> VWO-FME (FME_NATIVE_VWO_SDK)
+ * - `wingify-fme-react-native-sdk` -> Wingify-FME (FME_NATIVE_WINGIFY_SDK)
+ * CocoaPods sets the flag in the podspec. Swift Package Manager sets it in Package.swift.
  */
 
 import Foundation
